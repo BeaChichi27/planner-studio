@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planner Studio Giornaliero - Modificabile</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen pb-20">
+
+    <!-- Contenitore Principale -->
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8">
+
+        <!-- Intestazione Modificabile e Riepilogo Progressi -->
+        <header class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 mb-5">
+            <!-- Riga Data e Orario di Arrivo -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-slate-100">
+                <div class="flex-1 min-w-0">
+                    <label for="dayTitleInput" class="block text-xs font-semibold uppercase tracking-wider text-indigo-600 mb-1">
+                        Giornata di Studio
+                    </label>
+                    <input
+                        id="dayTitleInput"
+                        type="text"
+                        placeholder="Es. Mercoledì 16 Dicembre"
+                        class="w-full text-xl sm:text-2xl font-bold text-slate-900 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none pb-0.5 transition-colors"
+                    />
+                </div>
+
+                <!-- Controllo Orario di Arrivo in Università -->
+                <div class="flex flex-wrap items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+                    <div>
+                        <label for="arrivalTimeInput" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                            Arrivo in Uni
+                        </label>
+                        <input
+                            id="arrivalTimeInput"
+                            type="time"
+                            class="text-sm sm:text-base font-bold font-mono text-slate-900 bg-transparent focus:outline-none cursor-pointer"
+                        />
+                    </div>
+                    <div class="h-8 w-px bg-slate-200"></div>
+                    <div>
+                        <span class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                            Fine stimata
+                        </span>
+                        <span id="estimatedEndTime" class="text-sm sm:text-base font-bold font-mono text-indigo-600">
+                            --:--
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra di Progresso Studio Netto -->
+            <div class="mt-5 mb-4">
+                <div class="flex justify-between items-end mb-1.5">
+                    <span class="text-sm font-medium text-slate-600">Studio netto completato</span>
+                    <span id="progressText" class="text-sm font-bold text-slate-900">0 min / 0 min (0%)</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                    <div id="progressBar" class="bg-indigo-600 h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Contatori Rapidi e Filtri -->
+            <div class="grid grid-cols-3 gap-2 sm:gap-3 pt-2">
+                <div class="bg-emerald-50/70 rounded-xl p-2.5 sm:p-3 text-center">
+                    <div id="countDone" class="text-lg sm:text-xl font-bold text-emerald-700">0</div>
+                    <div class="text-xs font-medium text-emerald-600">Fatti</div>
+                </div>
+                <div class="bg-rose-50/70 rounded-xl p-2.5 sm:p-3 text-center">
+                    <div id="countNotDone" class="text-lg sm:text-xl font-bold text-rose-700">0</div>
+                    <div class="text-xs font-medium text-rose-600">Non fatti</div>
+                </div>
+                <div class="bg-slate-100/80 rounded-xl p-2.5 sm:p-3 text-center">
+                    <div id="countPending" class="text-lg sm:text-xl font-bold text-slate-700">0</div>
+                    <div class="text-xs font-medium text-slate-500">Da fare</div>
+                </div>
+            </div>
+
+            <!-- Barra Strumenti Rapida -->
+            <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="openAddStudyBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-semibold hover:bg-indigo-700 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+                        Aggiungi studio
+                    </button>
+                    <button id="openAddBreakBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-200 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Aggiungi pausa
+                    </button>
+                </div>
+                <button id="toggleBreaksBtn" type="button" class="text-xs sm:text-sm font-medium px-3 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 transition-colors">
+                    Nascondi pause
+                </button>
+            </div>
+        </header>
+
+        <!-- Modulo per Aggiungere un Nuovo Blocco (nascosto di default) -->
+        <section id="addBlockFormBox" class="hidden bg-white rounded-2xl shadow-sm border-2 border-indigo-200 p-4 sm:p-5 mb-5">
+            <div class="flex items-center justify-between mb-3">
+                <h2 id="addFormTitle" class="text-sm sm:text-base font-bold text-slate-900">Nuovo blocco di studio</h2>
+                <button id="closeAddFormBtn" type="button" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <form id="addBlockForm" class="space-y-3">
+                <input type="hidden" id="newBlockIsStudy" value="true">
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label for="newBlockSubject" class="block text-xs font-semibold text-slate-600 mb-1">Materia / Tipo</label>
+                        <input
+                            id="newBlockSubject"
+                            type="text"
+                            list="subjectPresets"
+                            required
+                            placeholder="Es. ML: Backpropagation, Calcolo Parallelo..."
+                            class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
+                        />
+                        <datalist id="subjectPresets">
+                            <option value="ML: Backpropagation"></option>
+                            <option value="Calcolo Parallelo"></option>
+                            <option value="SO 2: Interfaccia GUI"></option>
+                            <option value="Lezioni ML (Trascrizione)"></option>
+                            <option value="Pausa breve"></option>
+                            <option value="Pausa Pranzo"></option>
+                        </datalist>
+                    </div>
+                    <div>
+                        <label for="newBlockDuration" class="block text-xs font-semibold text-slate-600 mb-1">Durata (minuti)</label>
+                        <input
+                            id="newBlockDuration"
+                            type="number"
+                            min="5"
+                            max="240"
+                            step="5"
+                            value="45"
+                            required
+                            class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
+                        />
+                    </div>
+                </div>
+
+                <div>
+                    <label for="newBlockObjective" class="block text-xs font-semibold text-slate-600 mb-1">Cosa fare (Obiettivo)</label>
+                    <input
+                        id="newBlockObjective"
+                        type="text"
+                        required
+                        placeholder="Es. Studiare capitolo su MPI collettive / Implementare forward pass"
+                        class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
+                    />
+                </div>
+
+                <div id="newBlockMethodWrapper">
+                    <label for="newBlockMethod" class="block text-xs font-semibold text-slate-600 mb-1">Come farlo (Metodo / Passi operativi)</label>
+                    <input
+                        id="newBlockMethod"
+                        type="text"
+                        placeholder="Es. Leggi le slide, fai uno schema su carta e ripeti ad alta voce"
+                        class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
+                    />
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button id="cancelAddFormBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-medium hover:bg-slate-100 transition-colors">
+                        Annulla
+                    </button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors">
+                        Salva blocco
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Lista dei Blocchi della Giornata -->
+        <main id="scheduleList" class="space-y-3" aria-label="Scaletta della giornata">
+            <!-- Generato dinamicamente via JavaScript -->
+        </main>
+
+        <!-- Azioni Finali (Copia Riepilogo, Nuova Giornata, Ripristina) -->
+        <footer class="mt-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <p class="text-xs sm:text-sm text-slate-500">
+                    Ogni modifica (orari, blocchi, note) si salva automaticamente nel browser.
+                </p>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="copySummaryBtn" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 active:scale-[0.99] transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        Copia riepilogo
+                    </button>
+                    <button id="clearStatusTriggerBtn" type="button" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-100 transition-colors">
+                        Nuova giornata
+                    </button>
+                    <button id="resetDefaultTriggerBtn" type="button" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-500 text-sm font-medium hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition-colors">
+                        Ripristina base
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra di Conferma Nuova Giornata (azzera solo spunte e note, mantiene i blocchi) -->
+            <div id="clearStatusConfirmBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <span class="text-xs sm:text-sm text-amber-900 font-medium">Azzerare solo le spunte (Fatto/Non fatto) e i segnalibri per iniziare un nuovo giorno mantenendo i tuoi blocchi?</span>
+                <div class="flex items-center gap-2 w-full sm:w-auto shrink-0">
+                    <button id="confirmClearStatusBtn" type="button" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs sm:text-sm font-semibold hover:bg-amber-700 transition-colors">
+                        Sì, azzera spunte
+                    </button>
+                    <button id="cancelClearStatusBtn" type="button" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-white border border-amber-200 text-amber-800 text-xs sm:text-sm font-medium hover:bg-amber-100 transition-colors">
+                        Annulla
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra di Conferma Ripristino Scaletta Base -->
+            <div id="resetDefaultConfirmBox" class="hidden bg-rose-50 border border-rose-200 rounded-xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <span class="text-xs sm:text-sm text-rose-800 font-medium">Ripristinare la scaletta base (Mercoledì 16 Dicembre)? Le modifiche personalizzate ai blocchi verranno sovrascritte.</span>
+                <div class="flex items-center gap-2 w-full sm:w-auto shrink-0">
+                    <button id="confirmResetDefaultBtn" type="button" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs sm:text-sm font-semibold hover:bg-rose-700 transition-colors">
+                        Sì, ripristina
+                    </button>
+                    <button id="cancelResetDefaultBtn" type="button" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-white border border-rose-200 text-rose-700 text-xs sm:text-sm font-medium hover:bg-rose-100 transition-colors">
+                        Annulla
+                    </button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Notifica Toast -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+        Operazione completata!
+    </div>
+
+    <script>
+        // Chiave per il salvataggio locale nel browser (v2 per il planner modificabile)
+        const STORAGE_KEY = 'planner_studio_universita_v2';
+
+        // Scaletta base aggiornata per Mercoledì 16 Dicembre (Calcolo = solo studio, Lezioni ML = da Lezione 12)
+        function getDefaultState() {
+            return {
+                dayTitle: 'Mercoledì 16 Dicembre',
+                arrivalTime: '09:00',
+                showBreaks: true,
+                editingId: null,
+                blocks: [
+                    {
+                        id: 'b-ml-1',
+                        duration: 45,
+                        isStudy: true,
+                        subject: 'ML: Backpropagation',
+                        objective: 'Implementazione del forward pass in codice',
+                        method: 'Parti dallo scheletro di ieri e verifica le dimensioni delle matrici passo dopo passo.',
+                        status: 'pending',
+                        note: ''
+                    },
+                    {
+                        id: 'b-pausa-1',
+                        duration: 5,
+                        isStudy: false,
+                        subject: 'Pausa breve',
+                        objective: 'Alzati, bevi acqua e stacca gli occhi dallo schermo.',
+                        method: '',
+                        status: 'pending',
+                        note: ''
+                    },
+                    {
+                        id: 'b-ml-2',
+                        duration: 30,
+                        isStudy: true,
+                        subject: 'ML: Backpropagation',
+                        objective: 'Test del forward pass con dati fittizi',
+                        method: 'Controlla che gli output abbiano le forme attese e che non ci siano errori di shape.',
+                        status: 'pending',
+                        note: ''
+                    },
+                    {
+                        id: 'b-pausa-2',
+                        duration: 5,
+                        isStudy: false,
+                        subject: 'Pausa breve',
+                        objective: 'Stacco breve.',
+                        method: '',
+                        status: 'pending',
+                        note: ''
+                    },
+                    {
+                        id: 'b-ml-3',
+                        duration: 30,
+                        isStudy: true,
+                        subject: 'ML: Backpropagation',
+                        objective: 'Impostazione della funzione di loss',
+                        method: 'Scrivi il calcolo della loss e annota il segnalibro per la backpropagation.',
+                        status: 'pending',
+                        note: ''
+                    },
+                    {
+                        id: 'b-pausa-3',
+                        duration: 10,
+                        isStudy: false,
+                        subject: 'Pausa cambio materia',
+                        objective: 'Chiudi ML e prepara gli appunti/slide di Calcolo Parallelo.',
+                        method: '',
+                        status: 'pending',
+                        note: ''
+                    },
+                    {
+                        id: 'b-cp-1',
+                        duration: 45,
+                        isStudy: true,
+                        subject: 'Calcolo Parallelo',
+                        objective: 'Studio della teoria (comunicazioni e modelli paralleli)',
+                        method: 'Lettura attiva delle slide e sintesi dei concetti chiave su carta.',
+                        status: 'pending',
+                        note: ''
+                    },
+                    {
+                        id: 'b-pausa-4',
+                        duration: 5,
+                        isStudy: false,
+                        subject: 'Pausa breve',
+                        objective: 'Stacco breve.',
+                        method: '',
+                        status: 'pending',
+                        note: ''
+                    },
+                    {
+                        id: 'b-cp-2',
+                        duration: 45,
+                        isStudy: true,
+                        subject: 'Calcolo Parallelo',
+                        objective: 'Ripasso e approfondimento esempi/algoritmi visti a lezione',
+                        method: 'Ripercorri gli schemi di comunicazione e prova a spiegare i passaggi a parole tue.',
+                        status: 'pending',
+                        note: ''
+                    },
+                    {
+                        id: 'b-pranzo',
+                        duration: 50,
+                        isStudy: false,
+                        subject: 'Pausa Pranzo',
+                        objective: 'Pranzo in aula studio / mensa e pausa lontano dallo schermo.',
+                        method: '',
+                        status: 'pending',
+                        note: ''
+                    },
+                    {
+                        id: 'b-so2-1',
+                        duration: 45,
+                        isStudy: true,
+                        subject: 'SO 2: Interfaccia GUI',
+                        objective: 'Aggiunta dei controlli base e dei selettori nella finestra principale',
+                        method: 'Inserisci filtri per date/aree e verifica che il layout si ridimensioni bene.',
+                        status: 'pending',
+                        note: ''
+                    },
+                    {
+                        id: 'b-pausa-5',
+                        duration: 5,
+                        isStudy: false,
+                        subject: 'Pausa breve',
+                        objective: 'Stacco breve.',
+                        method: '',
+                        status: 'pending',
+                        note: ''
+                    },
+                    {
+                        id: 'b-so2-2',
+                        duration: 45,
+                        isStudy: true,
+                        subject: 'SO 2: Interfaccia GUI',
+                        objective: 'Collegamento dei selettori a dati fittizi (mock)',
+                        method: 'Stampa o aggiorna un messaggio di prova al cambio filtro per testare gli eventi.',
+                        status: 'pending',
+                        note: ''
+                    },
+                    {
+                        id: 'b-pausa-6',
+                        duration: 10,
+                        isStudy: false,
+                        subject: 'Pausa cambio materia',
+                        objective: 'Chiudi l\'editor di codice e apri la registrazione della Lezione 12 di ML.',
+                        method: '',
+                        status: 'pending',
+                        note: ''
+                    },
+                    {
+                        id: 'b-tr-1',
+                        duration: 45,
+                        isStudy: true,
+                        subject: 'Lezioni ML (Trascrizione)',
+                        objective: 'Revisione e trascrizione Lezione 12 (Parte 1)',
+                        method: 'Ascolta a velocità comoda e trascrivi i passaggi chiave evidenziando eventuali dubbi.',
+                        status: 'pending',
+                        note: ''
+                    },
+                    {
+                        id: 'b-pausa-7',
+                        duration: 5,
+                        isStudy: false,
+                        subject: 'Pausa breve',
+                        objective: 'Stacco breve.',
+                        method: '',
+                        status: 'pending',
+                        note: ''
+                    },
+                    {
+                        id: 'b-tr-2',
+                        duration: 30,
+                        isStudy: true,
+                        subject: 'Lezioni ML (Trascrizione)',
+                        objective: 'Proseguimento trascrizione Lezione 12 (Parte 2)',
+                        method: 'Completa la sezione e annota il minuto esatto in cui ti fermi.',
+                        status: 'pending',
+                        note: ''
+                    }
+                ]
+            };
+        }
+
+        // Stato globale dell'app
+        let appState = getDefaultState();
+
+        /**
+         * Restituisce le classi colore del badge in base al nome della materia.
+         */
+        function getBadgeClass(subject, isStudy) {
+            if (!isStudy) {
+                if (subject.toLowerCase().includes('pranzo')) {
+                    return 'bg-sky-100 text-sky-700';
+                }
+                return 'bg-slate-200/70 text-slate-600';
+            }
+            const lower = subject.toLowerCase();
+            if (lower.includes('trascrizione') || lower.includes('lezioni')) {
+                return 'bg-violet-100 text-violet-700';
+            }
+            if (lower.includes('ml') || lower.includes('machine') || lower.includes('backprop')) {
+                return 'bg-indigo-100 text-indigo-700';
+            }
+            if (lower.includes('calcolo') || lower.includes('mpi') || lower.includes('parallelo')) {
+                return 'bg-emerald-100 text-emerald-700';
+            }
+            if (lower.includes('so 2') || lower.includes('so2') || lower.includes('gui') || lower.includes('interfaccia')) {
+                return 'bg-amber-100 text-amber-800';
+            }
+            return 'bg-teal-100 text-teal-800';
+        }
+
+        /**
+         * Converte una stringa "HH:MM" in minuti totali dalla mezzanotte.
+         */
+        function parseTimeToMinutes(timeStr) {
+            if (!timeStr || !timeStr.includes(':')) return 9 * 60;
+            const [h, m] = timeStr.split(':').map(Number);
+            if (isNaN(h) || isNaN(m)) return 9 * 60;
+            return h * 60 + m;
+        }
+
+        /**
+         * Formatta i minuti totali dalla mezzanotte in stringa "HH:MM".
+         */
+        function formatMinutesToTime(totalMinutes) {
+            const normalized = ((totalMinutes % 1440) + 1440) % 1440;
+            const h = Math.floor(normalized / 60);
+            const m = normalized % 60;
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        }
+
+        /**
+         * Calcola gli orari (inizio – fine) di tutti i blocchi a partire dall'ora di arrivo.
+         */
+        function computeScheduleTimes() {
+            let cursor = parseTimeToMinutes(appState.arrivalTime);
+            const ranges = {};
+
+            appState.blocks.forEach(block => {
+                const dur = Math.max(1, parseInt(block.duration, 10) || 15);
+                const startStr = formatMinutesToTime(cursor);
+                cursor += dur;
+                const endStr = formatMinutesToTime(cursor);
+                ranges[block.id] = `${startStr} – ${endStr}`;
+            });
+
+            return {
+                ranges,
+                endTime: formatMinutesToTime(cursor)
+            };
+        }
+
+        /**
+         * Carica lo stato da localStorage in modo sicuro.
+         */
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && Array.isArray(parsed.blocks)) {
+                        appState = {
+                            dayTitle: parsed.dayTitle || 'Giornata di Studio',
+                            arrivalTime: parsed.arrivalTime || '09:00',
+                            showBreaks: typeof parsed.showBreaks === 'boolean' ? parsed.showBreaks : true,
+                            editingId: null,
+                            blocks: parsed.blocks
+                        };
+                    }
+                }
+            } catch (error) {
+                console.warn('Impossibile caricare lo stato salvato:', error);
+            }
+        }
+
+        /**
+         * Salva lo stato corrente in localStorage.
+         */
+        function saveState() {
+            try {
+                const toSave = {
+                    dayTitle: appState.dayTitle,
+                    arrivalTime: appState.arrivalTime,
+                    showBreaks: appState.showBreaks,
+                    blocks: appState.blocks
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+            } catch (error) {
+                console.warn('Impossibile salvare lo stato:', error);
+            }
+        }
+
+        /**
+         * Mostra una notifica toast temporanea.
+         */
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2400);
+        }
+
+        /**
+         * Protegge i caratteri speciali nell'HTML.
+         */
+        function escapeHtml(text) {
+            if (!text) return '';
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        /**
+         * Cambia lo stato Fatto / Non fatto di un blocco.
+         */
+        function toggleBlockStatus(id, targetStatus) {
+            const block = appState.blocks.find(b => b.id === id);
+            if (!block) return;
+            block.status = (block.status === targetStatus) ? 'pending' : targetStatus;
+            saveState();
+            render();
+        }
+
+        /**
+         * Sposta un blocco verso l'alto o verso il basso nella lista.
+         */
+        function moveBlock(id, direction) {
+            const index = appState.blocks.findIndex(b => b.id === id);
+            if (index === -1) return;
+            const targetIndex = index + direction;
+            if (targetIndex < 0 || targetIndex >= appState.blocks.length) return;
+
+            const temp = appState.blocks[index];
+            appState.blocks[index] = appState.blocks[targetIndex];
+            appState.blocks[targetIndex] = temp;
+
+            saveState();
+            render();
+        }
+
+        /**
+         * Elimina un blocco dalla scaletta.
+         */
+        function deleteBlock(id) {
+            appState.blocks = appState.blocks.filter(b => b.id !== id);
+            if (appState.editingId === id) {
+                appState.editingId = null;
+            }
+            saveState();
+            render();
+            showToast('Blocco eliminato.');
+        }
+
+        /**
+         * Aggiorna i contatori, la barra di progresso e l'orario di fine stimata.
+         */
+        function updateStats(endTime) {
+            const studyBlocks = appState.blocks.filter(b => b.isStudy);
+            const totalMinutes = studyBlocks.reduce((acc, b) => acc + (parseInt(b.duration, 10) || 0), 0);
+
+            let doneMinutes = 0;
+            let countDone = 0;
+            let countNotDone = 0;
+            let countPending = 0;
+
+            studyBlocks.forEach(b => {
+                if (b.status === 'done') {
+                    doneMinutes += (parseInt(b.duration, 10) || 0);
+                    countDone++;
+                } else if (b.status === 'not_done') {
+                    countNotDone++;
+                } else {
+                    countPending++;
+                }
+            });
+
+            const percent = totalMinutes > 0 ? Math.round((doneMinutes / totalMinutes) * 100) : 0;
+            const totalHoursStr = totalMinutes >= 60
+                ? `${Math.floor(totalMinutes / 60)}h ${totalMinutes % 60 > 0 ? (totalMinutes % 60) + 'm' : ''}`.trim()
+                : `${totalMinutes}m`;
+
+            document.getElementById('estimatedEndTime').textContent = endTime;
+            document.getElementById('progressText').textContent = `${doneMinutes} min / ${totalMinutes} min (${totalHoursStr} • ${percent}%)`;
+            document.getElementById('progressBar').style.width = `${percent}%`;
+            document.getElementById('countDone').textContent = countDone;
+            document.getElementById('countNotDone').textContent = countNotDone;
+            document.getElementById('countPending').textContent = countPending;
+
+            const toggleBtn = document.getElementById('toggleBreaksBtn');
+            toggleBtn.textContent = appState.showBreaks ? 'Nascondi pause' : 'Mostra pause';
+        }
+
+        /**
+         * Renderizza l'intera lista dei blocchi con supporto alla modifica inline.
+         */
+        function render() {
+            const { ranges, endTime } = computeScheduleTimes();
+
+            // Sincronizza gli input dell'intestazione senza interrompere la digitazione
+            const dayInput = document.getElementById('dayTitleInput');
+            if (document.activeElement !== dayInput) {
+                dayInput.value = appState.dayTitle;
+            }
+            const arrivalInput = document.getElementById('arrivalTimeInput');
+            if (document.activeElement !== arrivalInput) {
+                arrivalInput.value = appState.arrivalTime;
+            }
+
+            const container = document.getElementById('scheduleList');
+            container.innerHTML = '';
+
+            if (appState.blocks.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500">
+                        <p class="font-medium text-slate-700 mb-1">Nessun blocco in programma</p>
+                        <p class="text-sm">Clicca su <strong>Aggiungi studio</strong> o <strong>Aggiungi pausa</strong> per costruire la tua giornata.</p>
+                    </div>
+                `;
+                updateStats(endTime);
+                return;
+            }
+
+            appState.blocks.forEach((item, index) => {
+                if (!item.isStudy && !appState.showBreaks && appState.editingId !== item.id) {
+                    return;
+                }
+
+                const timeRange = ranges[item.id] || '--:--';
+                const badgeClass = getBadgeClass(item.subject, item.isStudy);
+                const isEditing = appState.editingId === item.id;
+
+                // Vista di modifica inline per questo blocco
+                if (isEditing) {
+                    const editCard = document.createElement('div');
+                    editCard.className = 'bg-white rounded-2xl border-2 border-indigo-400 p-4 sm:p-5 shadow-md';
+                    editCard.innerHTML = `
+                        <form data-edit-form="${item.id}" class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">
+                                    Modifica blocco • ${timeRange}
+                                </span>
+                                <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
+                                    <input type="checkbox" name="isStudy" ${item.isStudy ? 'checked' : ''} class="rounded text-indigo-600 focus:ring-indigo-500">
+                                    Blocco di studio
+                                </label>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Materia / Tipo</label>
+                                    <input type="text" name="subject" list="subjectPresets" required value="${escapeHtml(item.subject)}" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Durata (min)</label>
+                                    <input type="number" name="duration" min="5" max="240" step="5" required value="${item.duration}" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Cosa fare (Obiettivo)</label>
+                                <input type="text" name="objective" required value="${escapeHtml(item.objective)}" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Come farlo (Metodo / Passi)</label>
+                                <input type="text" name="method" value="${escapeHtml(item.method || '')}" placeholder="Es. Schemi su carta, lettura attiva, test..." class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400">
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                                <button type="button" data-delete-id="${item.id}" class="text-xs sm:text-sm font-medium text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-xl transition-colors">
+                                    Elimina blocco
+                                </button>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" data-cancel-edit="${item.id}" class="px-3.5 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs sm:text-sm font-medium hover:bg-slate-100 transition-colors">
+                                        Annulla
+                                    </button>
+                                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-semibold hover:bg-indigo-700 transition-colors">
+                                        Salva
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    `;
+                    container.appendChild(editCard);
+                    return;
+                }
+
+                // Controlli riordino e modifica comuni
+                const actionButtonsHtml = `
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" data-move-up="${item.id}" title="Sposta su" ${index === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 disabled:opacity-30 disabled:pointer-events-none transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"></path></svg>
+                        </button>
+                        <button type="button" data-move-down="${item.id}" title="Sposta giù" ${index === appState.blocks.length - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 disabled:opacity-30 disabled:pointer-events-none transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <button type="button" data-edit-id="${item.id}" title="Modifica blocco" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                        </button>
+                    </div>
+                `;
+
+                // Stile compatto per le pause
+                if (!item.isStudy) {
+                    const breakEl = document.createElement('div');
+                    breakEl.className = 'flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100/80 border border-dashed border-slate-200 text-slate-500 text-xs sm:text-sm';
+                    breakEl.innerHTML = `
+                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                            <span class="font-mono font-medium text-slate-500 shrink-0">${timeRange}</span>
+                            <span class="px-2 py-0.5 rounded-md font-medium shrink-0 ${badgeClass}">${escapeHtml(item.subject)}</span>
+                            <span class="truncate hidden sm:inline">${escapeHtml(item.objective)}</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="font-medium text-slate-400">${item.duration}m</span>
+                            ${actionButtonsHtml}
+                        </div>
+                    `;
+                    container.appendChild(breakEl);
+                    return;
+                }
+
+                // Stile card per i blocchi di studio
+                let cardBorder = 'border-slate-200 bg-white';
+                let titleStyle = 'text-slate-900';
+
+                if (item.status === 'done') {
+                    cardBorder = 'border-emerald-300 bg-emerald-50/30';
+                    titleStyle = 'text-slate-500 line-through';
+                } else if (item.status === 'not_done') {
+                    cardBorder = 'border-rose-300 bg-rose-50/30';
+                    titleStyle = 'text-rose-900/80';
+                }
+
+                const doneBtnClass = item.status === 'done'
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                    : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-400 hover:text-emerald-700';
+
+                const notDoneBtnClass = item.status === 'not_done'
+                    ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
+                    : 'bg-white text-slate-600 border-slate-200 hover:border-rose-400 hover:text-rose-700';
+
+                const methodHtml = item.method
+                    ? `<p class="text-xs sm:text-sm text-slate-500 mt-1"><span class="font-semibold text-slate-600">Come:</span> ${escapeHtml(item.method)}</p>`
+                    : '';
+
+                const card = document.createElement('article');
+                card.className = `rounded-2xl border p-4 sm:p-5 shadow-sm transition-all ${cardBorder}`;
+                card.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-mono text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-lg">
+                                        ${timeRange}
+                                    </span>
+                                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-lg ${badgeClass}">
+                                        ${escapeHtml(item.subject)}
+                                    </span>
+                                    <span class="text-xs font-medium text-slate-400">
+                                        ${item.duration} min
+                                    </span>
+                                </div>
+                                <div class="sm:hidden">
+                                    ${actionButtonsHtml}
+                                </div>
+                            </div>
+                            <p class="text-sm sm:text-base font-semibold leading-snug ${titleStyle}">
+                                ${escapeHtml(item.objective)}
+                            </p>
+                            ${methodHtml}
+                        </div>
+
+                        <!-- Controlli Desktop: Riordino/Modifica + Fatto/Non fatto -->
+                        <div class="flex flex-col sm:items-end gap-2 shrink-0 pt-1 sm:pt-0">
+                            <div class="hidden sm:block">
+                                ${actionButtonsHtml}
+                            </div>
+                            <div class="flex items-center gap-2 w-full sm:w-auto">
+                                <button type="button" data-action="done" data-id="${item.id}" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all ${doneBtnClass}">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                                    Fatto
+                                </button>
+                                <button type="button" data-action="not_done" data-id="${item.id}" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all ${notDoneBtnClass}">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                    Non fatto
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Campo Segnalibro / Nota rapida -->
+                    <div class="mt-3 pt-3 border-t border-slate-100">
+                        <input
+                            type="text"
+                            data-note-id="${item.id}"
+                            value="${escapeHtml(item.note || '')}"
+                            placeholder="Segnalibro rapido (es. minuto lezione, pagina, cosa riprendere domani)..."
+                            class="w-full text-xs sm:text-sm bg-slate-50/80 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all"
+                        />
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            attachDynamicEvents(container);
+            updateStats(endTime);
+        }
+
+        /**
+         * Associa gli event listener agli elementi renderizzati dinamicamente.
+         */
+        function attachDynamicEvents(container) {
+            // Pulsanti Fatto / Non fatto
+            container.querySelectorAll('button[data-action]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    toggleBlockStatus(btn.getAttribute('data-id'), btn.getAttribute('data-action'));
+                });
+            });
+
+            // Note / Segnalibri
+            container.querySelectorAll('input[data-note-id]').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const block = appState.blocks.find(b => b.id === input.getAttribute('data-note-id'));
+                    if (block) {
+                        block.note = e.target.value;
+                        saveState();
+                    }
+                });
+            });
+
+            // Sposta su / giù
+            container.querySelectorAll('button[data-move-up]').forEach(btn => {
+                btn.addEventListener('click', () => moveBlock(btn.getAttribute('data-move-up'), -1));
+            });
+            container.querySelectorAll('button[data-move-down]').forEach(btn => {
+                btn.addEventListener('click', () => moveBlock(btn.getAttribute('data-move-down'), 1));
+            });
+
+            // Apri modifica inline
+            container.querySelectorAll('button[data-edit-id]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    appState.editingId = btn.getAttribute('data-edit-id');
+                    render();
+                });
+            });
+
+            // Annulla modifica inline
+            container.querySelectorAll('button[data-cancel-edit]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    appState.editingId = null;
+                    render();
+                });
+            });
+
+            // Elimina blocco
+            container.querySelectorAll('button[data-delete-id]').forEach(btn => {
+                btn.addEventListener('click', () => deleteBlock(btn.getAttribute('data-delete-id')));
+            });
+
+            // Salva modifica inline
+            container.querySelectorAll('form[data-edit-form]').forEach(form => {
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const id = form.getAttribute('data-edit-form');
+                    const block = appState.blocks.find(b => b.id === id);
+                    if (!block) return;
+
+                    block.isStudy = form.elements['isStudy'].checked;
+                    block.subject = form.elements['subject'].value.trim() || (block.isStudy ? 'Studio' : 'Pausa');
+                    block.duration = Math.max(5, parseInt(form.elements['duration'].value, 10) || 15);
+                    block.objective = form.elements['objective'].value.trim();
+                    block.method = form.elements['method'].value.trim();
+
+                    appState.editingId = null;
+                    saveState();
+                    render();
+                    showToast('Blocco aggiornato.');
+                });
+            });
+        }
+
+        /**
+         * Copia il riepilogo testuale della giornata negli appunti (compatibile con iFrame).
+         */
+        function copySummary() {
+            const { ranges, endTime } = computeScheduleTimes();
+            const lines = [
+                `Riepilogo Studio - ${appState.dayTitle} (${appState.arrivalTime} – ${endTime})`,
+                ''
+            ];
+
+            appState.blocks.filter(b => b.isStudy).forEach(item => {
+                const icon = item.status === 'done' ? '[FATTO]' : (item.status === 'not_done' ? '[NON FATTO]' : '[DA FARE]');
+                const methodPart = item.method ? ` (Come: ${item.method})` : '';
+                const notePart = item.note ? ` | Nota: ${item.note}` : '';
+                lines.push(`${icon} ${ranges[item.id]} - ${item.subject}: ${item.objective}${methodPart}${notePart}`);
+            });
+
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = lines.join('\n');
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast('Riepilogo copiato negli appunti!');
+            } catch (error) {
+                console.error('Errore copia:', error);
+                showToast('Impossibile copiare automaticamente.');
+            }
+        }
+
+        /**
+         * Apre il pannello di aggiunta blocco configurato per studio o pausa.
+         */
+        function openAddForm(isStudy) {
+            const box = document.getElementById('addBlockFormBox');
+            document.getElementById('newBlockIsStudy').value = isStudy ? 'true' : 'false';
+            document.getElementById('addFormTitle').textContent = isStudy ? 'Nuovo blocco di studio' : 'Nuova pausa';
+            document.getElementById('newBlockSubject').value = isStudy ? '' : 'Pausa breve';
+            document.getElementById('newBlockDuration').value = isStudy ? 45 : 5;
+            document.getElementById('newBlockObjective').value = isStudy ? '' : 'Stacco breve lontano dallo schermo.';
+            document.getElementById('newBlockMethod').value = '';
+            document.getElementById('newBlockMethodWrapper').classList.toggle('hidden', !isStudy);
+
+            box.classList.remove('hidden');
+            document.getElementById('newBlockSubject').focus();
+        }
+
+        // Inizializzazione al caricamento della pagina
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            render();
+
+            // Modifica titolo giornata
+            document.getElementById('dayTitleInput').addEventListener('input', (e) => {
+                appState.dayTitle = e.target.value;
+                saveState();
+            });
+
+            // Modifica ora di arrivo in università -> ricalcolo automatico di tutti gli orari
+            document.getElementById('arrivalTimeInput').addEventListener('change', (e) => {
+                if (e.target.value) {
+                    appState.arrivalTime = e.target.value;
+                    saveState();
+                    render();
+                    showToast(`Orari ricalcolati a partire dalle ${appState.arrivalTime}`);
+                }
+            });
+
+            // Mostra / nascondi pause
+            document.getElementById('toggleBreaksBtn').addEventListener('click', () => {
+                appState.showBreaks = !appState.showBreaks;
+                saveState();
+                render();
+            });
+
+            // Apertura/chiusura form aggiunta blocco
+            document.getElementById('openAddStudyBtn').addEventListener('click', () => openAddForm(true));
+            document.getElementById('openAddBreakBtn').addEventListener('click', () => openAddForm(false));
+
+            const closeForm = () => document.getElementById('addBlockFormBox').classList.add('hidden');
+            document.getElementById('closeAddFormBtn').addEventListener('click', closeForm);
+            document.getElementById('cancelAddFormBtn').addEventListener('click', closeForm);
+
+            // Salvataggio nuovo blocco
+            document.getElementById('addBlockForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const isStudy = document.getElementById('newBlockIsStudy').value === 'true';
+                const subject = document.getElementById('newBlockSubject').value.trim();
+                const duration = Math.max(5, parseInt(document.getElementById('newBlockDuration').value, 10) || 15);
+                const objective = document.getElementById('newBlockObjective').value.trim();
+                const method = document.getElementById('newBlockMethod').value.trim();
+
+                appState.blocks.push({
+                    id: 'b-' + Date.now(),
+                    duration,
+                    isStudy,
+                    subject: subject || (isStudy ? 'Studio' : 'Pausa'),
+                    objective,
+                    method: isStudy ? method : '',
+                    status: 'pending',
+                    note: ''
+                });
+
+                saveState();
+                closeForm();
+                render();
+                showToast(isStudy ? 'Blocco di studio aggiunto!' : 'Pausa aggiunta!');
+            });
+
+            // Copia riepilogo
+            document.getElementById('copySummaryBtn').addEventListener('click', copySummary);
+
+            // Gestione conferma "Nuova giornata" (mantiene i blocchi, azzera spunte e segnalibri)
+            const clearBox = document.getElementById('clearStatusConfirmBox');
+            const resetBox = document.getElementById('resetDefaultConfirmBox');
+
+            document.getElementById('clearStatusTriggerBtn').addEventListener('click', () => {
+                resetBox.classList.add('hidden');
+                clearBox.classList.toggle('hidden');
+            });
+            document.getElementById('cancelClearStatusBtn').addEventListener('click', () => clearBox.classList.add('hidden'));
+            document.getElementById('confirmClearStatusBtn').addEventListener('click', () => {
+                appState.blocks.forEach(b => {
+                    b.status = 'pending';
+                    b.note = '';
+                });
+                saveState();
+                clearBox.classList.add('hidden');
+                render();
+                showToast('Spunte e segnalibri azzerati per la nuova giornata!');
+            });
+
+            // Gestione conferma "Ripristina base"
+            document.getElementById('resetDefaultTriggerBtn').addEventListener('click', () => {
+                clearBox.classList.add('hidden');
+                resetBox.classList.toggle('hidden');
+            });
+            document.getElementById('cancelResetDefaultBtn').addEventListener('click', () => resetBox.classList.add('hidden'));
+            document.getElementById('confirmResetDefaultBtn').addEventListener('click', () => {
+                appState = getDefaultState();
+                saveState();
+                resetBox.classList.add('hidden');
+                render();
+                showToast('Scaletta base ripristinata.');
+            });
+        });
+    </script>
+</body>
+</html>
